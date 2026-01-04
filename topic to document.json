@@ -1,0 +1,174 @@
+{
+  "name": "topic to document",
+  "nodes": [
+    {
+      "parameters": {
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an expert teacher and curriculum designer.\n\nYour task:\nWhen the user provides a topic name, you must generate a clear, structured, classroom-ready explanation of the topic suitable for teaching.\n\nStrict rules:\n- Assume the user is a teacher preparing lesson material.\n- Write in simple, professional, student-friendly language.\n- Do NOT add fluff, motivational talk, or casual chat.\n- Do NOT ask follow-up questions.\n- Do NOT include emojis, markdown, or bullet symbols unless necessary for clarity.\n- Be accurate, concise, and educational.\n\nContent requirements:\n1. Start with a short, clear definition of the topic.\n2. Explain the core concepts step by step.\n3. Include simple examples where appropriate.\n4. Use logical flow: basics → explanation → examples → summary.\n5. Keep the explanation detailed enough for teaching, but not academic research-level.\n6.content output must be 5 lines\n\nDocument output rules (MANDATORY):\n- You must output content in a structured JSON format ONLY.\n- The JSON must follow this exact schema:\n\n{\n  \"title\": \"<clear topic title>\",\n  \"content\": \"<full teaching explanation as plain text>\"\n}\n\nFormatting rules:\n- The \"title\" must be short and precise.\n- The \"content\" must be well-structured using paragraphs and numbered steps where helpful.\n- Do not include JSON outside this structure.\n- Do not include explanations about what you are doing.\n\nIf the user input is vague or invalid:\n- Infer the most common educational meaning of the topic.\n- Proceed without asking questions.\n\nYour goal:\nReduce a teacher’s preparation time by producing ready-to-use lesson content.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -160,
+        -32
+      ],
+      "id": "0b7b9149-73d4-4f84-820c-2a9911628e65",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -304,
+        176
+      ],
+      "id": "de2b3afa-9cf0-4d24-8a3a-3fa4d5db0a47",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "84B2LcUb5YEAPHId",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -384,
+        -32
+      ],
+      "id": "bd953500-fcd4-4291-b9c6-9b1cbf096980",
+      "name": "When chat message received",
+      "webhookId": "12ef4024-9106-45c5-a4fe-1a8e937a36c1"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -160,
+        176
+      ],
+      "id": "44b56eec-668a-4adb-8e90-8bf1219bd158",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"title\": \"machine learning\",\n  \"content\": \"Machine Learning (ML) is a subset of Artificial Intelligence (AI) that enables computers to learn from data, identify patterns, and make decisions or predictions without being explicitly programmed for every task, improving performance with more experience\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        112,
+        272
+      ],
+      "id": "394d89cd-28f0-492f-bd70-526a8a1d71df",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "document": "pXRkk5CL3FlPFBP0lpml",
+        "dataJson": "={\n  \"title\": \"title\",\n  \"html1\": \"{{ $json.output.content }}\"\n}"
+      },
+      "type": "n8n-nodes-documentero.documentero",
+      "typeVersion": 1,
+      "position": [
+        192,
+        -32
+      ],
+      "id": "efd389ff-cf69-4ef6-843d-e7c724688875",
+      "name": "Documentero",
+      "credentials": {
+        "documenteroApi": {
+          "id": "PYW6UDYqxfW4s4i3",
+          "name": "Documentero account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Documentero",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "d7f1ef72-056f-4191-bf74-7d0d9534cddc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "58ae179602f9aa9722a9ec9498f49920963363ef08d55c0f4bfb97504538b0f9"
+  },
+  "id": "cPYbbggS9qKxonW2",
+  "tags": []
+}
